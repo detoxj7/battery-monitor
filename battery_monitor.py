@@ -8,7 +8,7 @@ import threading
 import psutil
 import webview
 import pystray
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 import wmi
 import sys
 import os
@@ -17,6 +17,7 @@ import time
 from plyer import notification
 from datetime import datetime
 import pythoncom
+import ctypes
 
 SETTINGS_FILE = "settings.json"
 HISTORY_FILE = "history.json"
@@ -60,6 +61,7 @@ class BatteryApi:
         self.static_wmi_data = self._fetch_wmi_static()
         self.settings = load_settings()
         self.dynamic_wmi_data = {"charge_rate": 0, "discharge_rate": 0}
+        self.is_maximized = False
 
     def _decode_chemistry(self, chem_int):
         try:
@@ -161,13 +163,21 @@ class BatteryApi:
         return load_history()
 
     def maximize_window(self):
-        if window: window.maximize()
+        if window: 
+            window.maximize()
+            self.is_maximized = True
         
     def minimize_to_tray(self):
         if window: window.hide()
 
-    def toggle_fullscreen(self):
-        if window: window.toggle_fullscreen()
+    def toggle_maximize(self):
+        if window:
+            if self.is_maximized:
+                window.restore()
+                self.is_maximized = False
+            else:
+                window.maximize()
+                self.is_maximized = True
 
     def quit_app(self):
         if window: window.destroy()
@@ -176,6 +186,61 @@ class BatteryApi:
 
 # Global reference
 window = None
+tray_icon_obj = None
+
+def generate_dynamic_icon(pct, is_plugged):
+    try:
+        base = Image.open("icon.png").convert("RGBA")
+    except Exception:
+        base = Image.new('RGBA', (64, 64), color=(0,0,0,0))
+    
+    w, h = base.size
+    overlay = Image.new('RGBA', base.size, (255, 255, 255, 0))
+    draw = ImageDraw.Draw(overlay)
+    
+    badge_size = w // 2
+    badge_x = w - badge_size
+    badge_y = h - badge_size
+    
+    # Draw dark circular background for badge
+    draw.ellipse((badge_x, badge_y, w, h), fill=(30, 41, 59, 230), outline=(16, 185, 129, 255))
+    
+    if is_plugged:
+        # Draw lightning bolt polygon
+        cx = badge_x + badge_size/2
+        cy = badge_y + badge_size/2
+        sz = badge_size * 0.6
+        points = [
+            (cx + sz*0.1, cy - sz*0.5), # top
+            (cx - sz*0.3, cy + sz*0.1), # mid left
+            (cx + sz*0.1, cy + sz*0.1), # mid inner
+            (cx - sz*0.1, cy + sz*0.5), # bot
+            (cx + sz*0.3, cy - sz*0.1), # mid right
+            (cx - sz*0.1, cy - sz*0.1), # mid inner top
+        ]
+        draw.polygon(points, fill=(250, 204, 21, 255))
+    else:
+        # Draw percentage text
+        try:
+            font = ImageFont.truetype("arialbd.ttf", int(badge_size * 0.5))
+        except:
+            font = ImageFont.load_default()
+        
+        text = str(pct)
+        fill = (16, 185, 129, 255) if pct > 20 else (244, 63, 94, 255)
+        
+        try:
+            bbox = draw.textbbox((0,0), text, font=font)
+            tw = bbox[2] - bbox[0]
+            th = bbox[3] - bbox[1]
+        except:
+            tw, th = draw.textsize(text, font=font)
+            
+        tx = badge_x + (badge_size - tw) / 2
+        ty = badge_y + (badge_size - th) / 2 - (badge_size * 0.1)
+        draw.text((tx, ty), text, font=font, fill=fill)
+        
+    return Image.alpha_composite(base, overlay)
 
 def on_closing():
     if window: window.hide()
@@ -190,6 +255,7 @@ def quit_app_tray(icon, item):
     os._exit(0)
 
 def setup_tray():
+    global tray_icon_obj
     try:
         image = Image.open("icon.png")
     except Exception:
@@ -200,8 +266,8 @@ def setup_tray():
         pystray.MenuItem('Quit', quit_app_tray)
     )
     
-    icon = pystray.Icon("BatteryMonitor", image, "Battery Monitor", menu)
-    icon.run()
+    tray_icon_obj = pystray.Icon("BatteryMonitor", image, "Battery Monitor", menu)
+    tray_icon_obj.run()
 
 def notification_monitor(api):
     last_notified = None
@@ -266,9 +332,19 @@ def notification_monitor(api):
                (last_notified == "high" and pct < high):
                 last_notified = None
 
+            # Update System Tray Dynamic Icon
+            if tray_icon_obj is not None:
+                new_icon = generate_dynamic_icon(pct, plugged)
+                tray_icon_obj.icon = new_icon
+
         time.sleep(2) # poll more frequently for charge rate updates
 
 if __name__ == '__main__':
+    # Fix Windows taskbar icon displaying generic Python logo
+    if os.name == 'nt':
+        myappid = 'janit.battery_monitor.desktop.1'
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
+
     api = BatteryApi()
 
     tray_thread = threading.Thread(target=setup_tray, daemon=True)
@@ -286,7 +362,7 @@ if __name__ == '__main__':
         height=540,
         resizable=True,
         frameless=True,       
-        easy_drag=True        
+        easy_drag=True
     )
 
     window.events.closing += on_closing
