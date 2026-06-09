@@ -1,0 +1,6 @@
+psutil
+pywebview
+pystray
+wmi
+Pillow
+plyer

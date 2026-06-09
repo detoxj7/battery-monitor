@@ -1,0 +1,12 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Application specific files
+settings.json
+history.json
+
+# IDEs
+.vscode/
+.idea/
