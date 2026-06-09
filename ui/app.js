@@ -4,13 +4,18 @@ let menuOpen = false;
 // --- Navigation ---
 function toggleMenu() {
     const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("sidebar-overlay");
     menuOpen = !menuOpen;
     if (menuOpen) {
         sidebar.classList.remove("sidebar-closed");
         sidebar.classList.add("sidebar-open");
+        overlay.classList.remove("hidden");
+        overlay.classList.add("opacity-100");
     } else {
         sidebar.classList.remove("sidebar-open");
         sidebar.classList.add("sidebar-closed");
+        overlay.classList.remove("opacity-100");
+        overlay.classList.add("hidden");
     }
 }
 
@@ -43,6 +48,14 @@ function switchView(viewName, maximize = false) {
         'settings': '⚙️ SETTINGS'
     };
     document.getElementById("header-title").innerText = titleDict[viewName];
+
+    // Show/hide quick home button
+    const btnHomeQuick = document.getElementById("btn-home-quick");
+    if (viewName === 'home') {
+        btnHomeQuick.classList.add("hidden");
+    } else {
+        btnHomeQuick.classList.remove("hidden");
+    }
 
     // Trigger specific view logic
     if (viewName === 'history') {
