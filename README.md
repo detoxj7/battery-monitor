@@ -1,50 +1,49 @@
-# Battery Monitor ⚡
+<div align="center">
+  <img src="icon.png" alt="Battery Monitor Logo" width="128" />
+  <h1>Battery Monitor ⚡</h1>
+  <p><strong>A beautiful, responsive, and lightweight Battery Diagnostician for Windows.</strong></p>
+  <p>Made with ❤️ by <strong>DETOX</strong></p>
+</div>
 
-A beautifully designed, modern desktop application for Windows that monitors your laptop's battery health, charging history, and live charging speeds. Built with Python, PyWebView, and a stunning TailwindCSS glassmorphic interface.
+<hr/>
 
 ## 🌟 Features
+* **Live Health Statistics:** Monitor your battery's current capacity, wear level, chemistry, and exact temperature.
+* **Smart Notifications:** Receive real-time alerts when your battery reaches a critical low or a custom-defined charging threshold.
+* **Charging History Log:** Automatically logs and tracks your device's charging events to trace battery lifecycle patterns.
+* **Glassmorphic UI:** Features a stunning dark mode interface utilizing modern frosted glass effects (Tailwind CSS).
+* **Responsive Mini-Mode:** Shrink the application down to a compact widget that fits anywhere on your screen.
+* **Dynamic System Tray:** Real-time charging badge and percentage overlays right on your taskbar tray!
 
-- **Responsive Glassmorphic UI**: A gorgeous, dark-themed frosted glass design that seamlessly adapts from a compact widget to a full-screen detailed dashboard.
-- **Deep Battery Diagnostics**: Automatically calculates and displays detailed health metrics:
-  - Battery Health (%)
-  - Capacity Loss / Wear Level (%)
-  - Live Charging / Discharging Speed (% per hour)
-  - True Battery Chemistry decoding (e.g., Lithium Polymer)
-  - Design & Full Charge Capacities
-- **Charging History Tracker**: Quietly monitors your charger state in the background and keeps a rolling log of the last 30 plug-in/unplug events along with battery percentages.
-- **Native OS Notifications**: Hooked into Windows native notifications. Configure custom low-battery and full-charge thresholds, and the app will ping you when it's time to plug or unplug.
-- **System Tray Integration**: Unobtrusively minimizes to your system tray to keep your taskbar clean while running in the background.
+## 🚀 Installation & Setup
+You can run this application either from source or by using the pre-compiled executable installer.
+
+### Method 1: Using the Installer (Recommended)
+1. Download the repository.
+2. Right-click on `Install.ps1` and select **"Run with PowerShell"**.
+3. The script will automatically configure the application, placing shortcuts on your Desktop and in your Start Menu.
+
+### Method 2: Running from Source
+If you prefer running the Python script directly:
+```bash
+# 1. Clone the repository
+git clone https://github.com/your-username/battery-monitor.git
+cd battery-monitor
+
+# 2. Install dependencies
+pip install -r requirements.txt
+
+# 3. Launch the app
+python battery_monitor.py
+```
 
 ## 🛠️ Technology Stack
+* **Backend:** Python 3, PyWebView, WMI (Windows Management Instrumentation)
+* **Frontend:** HTML5, JavaScript, Vanilla CSS, Tailwind CSS (via CDN)
+* **Icons & System:** PyStray, Pillow, Plyer
 
-- **Backend**: Python 3
-- **Frontend Engine**: PyWebView (Chromium/Edge rendering engine)
-- **UI/UX**: HTML5, Vanilla JavaScript, TailwindCSS (Offline CDN)
-- **System Integrations**:
-  - `psutil` (General Battery Status)
-  - `wmi` (Deep Windows Management Instrumentation queries)
-  - `plyer` (Native Windows Notifications)
-  - `pystray` (System Tray management)
+## 📄 License
+This project is open-source and freely available under the **MIT License**. See the `LICENSE` file for more details.
 
-## 📦 Installation
-
-1. Ensure you have Python 3 installed.
-2. Clone this repository:
-   ```bash
-   git clone https://github.com/yourusername/battery-monitor.git
-   cd battery-monitor
-   ```
-3. Install the required dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Run the application:
-   ```bash
-   python battery_monitor.py
-   ```
-
-## ⚙️ Configuration
-Your notification preferences and charging history are securely stored in local JSON files (`settings.json` and `history.json`) generated automatically in the application directory.
-
-## 📝 License
-MIT License
+---
+*Developed by DETOX © 2026*

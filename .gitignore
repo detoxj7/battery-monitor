@@ -1,12 +1,28 @@
-# Byte-compiled / optimized / DLL files
+# Python caches
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Application specific files
-settings.json
-history.json
+# PyInstaller builds
+build/
+dist/
+*.spec
 
-# IDEs
+# Application Data
+history.json
+settings.json
+
+# Logs
+*.log
+
+# Virtual Environments
+venv/
+env/
+ENV/
+.env
+
+# Editor files
 .vscode/
 .idea/
+*.suo
+*.user

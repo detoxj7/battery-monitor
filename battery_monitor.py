@@ -19,8 +19,19 @@ from datetime import datetime
 import pythoncom
 import ctypes
 
-SETTINGS_FILE = "settings.json"
-HISTORY_FILE = "history.json"
+def resource_path(relative_path):
+    """ Get absolute path to resource, works for dev and for PyInstaller """
+    try:
+        base_path = sys._MEIPASS
+    except Exception:
+        base_path = os.path.abspath(os.path.dirname(__file__))
+    return os.path.join(base_path, relative_path)
+
+APP_DIR = os.path.join(os.environ.get('APPDATA', os.path.expanduser('~')), "Battery Monitor")
+os.makedirs(APP_DIR, exist_ok=True)
+
+SETTINGS_FILE = os.path.join(APP_DIR, "settings.json")
+HISTORY_FILE = os.path.join(APP_DIR, "history.json")
 DEFAULT_SETTINGS = {
     "low_threshold": 20,
     "high_threshold": 80
@@ -190,7 +201,7 @@ tray_icon_obj = None
 
 def generate_dynamic_icon(pct, is_plugged):
     try:
-        base = Image.open("icon.png").convert("RGBA")
+        base = Image.open(resource_path("icon.png")).convert("RGBA")
     except Exception:
         base = Image.new('RGBA', (64, 64), color=(0,0,0,0))
     
@@ -257,7 +268,7 @@ def quit_app_tray(icon, item):
 def setup_tray():
     global tray_icon_obj
     try:
-        image = Image.open("icon.png")
+        image = Image.open(resource_path("icon.png"))
     except Exception:
         image = Image.new('RGB', (64, 64), color = 'black')
 
@@ -353,7 +364,7 @@ if __name__ == '__main__':
     monitor_thread = threading.Thread(target=notification_monitor, args=(api,), daemon=True)
     monitor_thread.start()
 
-    html_path = os.path.join(os.path.dirname(__file__), "ui", "index.html")
+    html_path = resource_path(os.path.join("ui", "index.html"))
     window = webview.create_window(
         'Battery Monitor',
         url=html_path,
